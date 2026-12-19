@@ -1,0 +1,1604 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KIMO Studio — AI Character Prompt &amp; Status Box Counter · Live Previewer</title>
+<meta name="description" content="위프(WHIF) · 크랙(Crack) · 버블챗(BubbleChat) AI 캐릭터 프롬프트 UTF-16 글자수 카운터와 자동 상태창·💬 인챗 메신저·{{img::ID}} 라이브 채팅 미리보기. 100% 브라우저 로컬, 무료.">
+<meta name="theme-color" content="#07060c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23a78bfa'/%3E%3Cstop offset='1' stop-color='%23f472b6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='34' font-weight='800' text-anchor='middle' fill='%23160b22'%3EK%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#07060c;
+    --panel:#12101d;
+    --panel-2:#171423;
+    --line:rgba(255,255,255,.08);
+    --line-2:rgba(255,255,255,.14);
+    --text:#f3f0ff;
+    --muted:#9d96b8;
+    --dim:#6f6890;
+    --violet:#a78bfa;
+    --pink:#f472b6;
+    --cyan:#67e8f9;
+    --green:#34d399;
+    --amber:#fbbf24;
+    --red:#fb7185;
+    --grad:linear-gradient(135deg,#a78bfa 0%,#f472b6 100%);
+    --radius:22px;
+    --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Segoe UI",Roboto,"Malgun Gothic",sans-serif;
+    --mono:ui-monospace,"SFMono-Regular","JetBrains Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; min-height:100vh; color:var(--text); font-family:var(--font);
+    background:var(--bg); line-height:1.5; overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; z-index:-2; pointer-events:none;
+    background:
+      radial-gradient(900px 520px at 12% -8%, rgba(124,58,237,.28), transparent 62%),
+      radial-gradient(760px 460px at 92% 4%, rgba(236,72,153,.18), transparent 60%),
+      radial-gradient(700px 520px at 60% 110%, rgba(34,211,238,.08), transparent 62%),
+      #07060c;
+  }
+  body::after{
+    content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.35;
+    background-image:radial-gradient(rgba(255,255,255,.045) 1px, transparent 1px);
+    background-size:26px 26px;
+    mask-image:linear-gradient(180deg, rgba(0,0,0,.9), transparent 70%);
+  }
+  a{color:inherit}
+  button,input,textarea{font-family:inherit}
+  ::selection{background:rgba(167,139,250,.4)}
+
+  /* ── top bar ─────────────────────────────── */
+  .topbar{
+    position:sticky; top:0; z-index:40;
+    background:rgba(7,6,12,.74); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-in{
+    max-width:1320px; margin:0 auto; padding:12px clamp(16px,3vw,32px);
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+  }
+  .brand{display:flex; align-items:center; gap:11px; text-decoration:none; min-width:0}
+  .brand-mark{
+    width:38px; height:38px; border-radius:12px; flex:0 0 auto; display:grid; place-items:center;
+    background:var(--grad); color:#160b22; font-weight:900; font-size:19px; letter-spacing:-.02em;
+    box-shadow:0 10px 26px -10px rgba(167,139,250,.7);
+  }
+  .brand-name{font-weight:800; letter-spacing:.14em; font-size:13.5px}
+  .brand-sub{display:block; font-size:10.5px; color:var(--muted); letter-spacing:.01em; margin-top:1px}
+  .top-links{margin-left:auto; display:flex; gap:8px; flex-wrap:wrap}
+  .top-link{
+    display:inline-flex; align-items:center; gap:6px; text-decoration:none;
+    font-size:12px; font-weight:700; color:#e6e0fb; padding:8px 12px; border-radius:999px;
+    border:1px solid var(--line); background:rgba(255,255,255,.04); transition:.15s;
+  }
+  .top-link:hover{border-color:rgba(167,139,250,.55); background:rgba(167,139,250,.12)}
+  .top-link.hot{border-color:transparent; background:var(--grad); color:#180c24}
+  .top-link.hot:hover{filter:brightness(1.08)}
+
+  /* ── layout ─────────────────────────────── */
+  .app{
+    max-width:1320px; margin:0 auto; padding:26px clamp(16px,3vw,32px) 6px;
+    display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr); gap:22px; align-items:start;
+  }
+  .panel{
+    background:linear-gradient(180deg, rgba(23,20,35,.94), rgba(15,13,25,.94));
+    border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:0 30px 70px -40px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.04);
+    padding:clamp(16px,2.2vw,24px);
+    min-width:0;
+  }
+  .eyebrow{
+    margin:0 0 6px; font-size:10.5px; font-weight:800; letter-spacing:.18em; color:var(--violet);
+  }
+  h1,h2{margin:0; letter-spacing:-.02em}
+  h1{font-size:clamp(19px,2.2vw,23px); font-weight:800}
+  h2{font-size:clamp(18px,2vw,21px); font-weight:800}
+  .panel-head{display:flex; gap:12px; flex-wrap:wrap; align-items:flex-start; justify-content:space-between}
+
+  /* platform switch */
+  .platform-switch{display:flex; gap:4px; padding:4px; border-radius:999px; background:#0b0a13; border:1px solid var(--line); flex-wrap:wrap}
+  .platform-switch button{
+    border:0; background:transparent; color:var(--muted); cursor:pointer;
+    padding:7px 13px; border-radius:999px; font-size:12.5px; font-weight:800; letter-spacing:.02em; transition:.15s;
+  }
+  .platform-switch button:hover{color:var(--text)}
+  .platform-switch button.active{background:var(--grad); color:#180c24; box-shadow:0 8px 20px -10px rgba(244,114,182,.7)}
+  .platform-note{font-size:11.5px; color:var(--dim); margin:12px 0 0; line-height:1.6; display:block}
+  .platform-note b{color:var(--muted); font-weight:700}
+
+  /* field tabs */
+  .field-tabs{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px}
+  .field-tab{
+    display:inline-flex; align-items:center; gap:7px; cursor:pointer;
+    border:1px solid var(--line); background:rgba(255,255,255,.035); color:#dcd5f5;
+    padding:9px 12px; border-radius:12px; font-size:12.5px; font-weight:700; transition:.15s;
+  }
+  .field-tab:hover{border-color:var(--line-2); background:rgba(255,255,255,.07)}
+  .field-tab.active{border-color:rgba(167,139,250,.65); background:rgba(167,139,250,.14); color:#fff}
+  .field-tab .dot{width:8px; height:8px; border-radius:50%; background:var(--dim); flex:0 0 auto}
+  .field-tab .dot.ok{background:var(--green); box-shadow:0 0 8px rgba(52,211,153,.6)}
+  .field-tab .dot.warn{background:var(--amber); box-shadow:0 0 8px rgba(251,191,36,.6)}
+  .field-tab .dot.over{background:var(--red); box-shadow:0 0 8px rgba(251,113,133,.7)}
+  .field-tab .tab-lim{font:600 10.5px var(--mono); color:var(--dim)}
+  .field-tab.active .tab-lim{color:#c9bcff}
+
+  .field-hint{margin:12px 0 0; font-size:12px; color:var(--muted); line-height:1.55}
+  .field-hint .k{color:#e9e3ff; font-weight:700}
+
+  /* composer */
+  .composer{margin-top:12px; display:flex; flex-direction:column; gap:10px}
+  .comp-card{background:#0b0a13; border:1px solid var(--line); border-radius:14px; overflow:hidden; transition:border-color .15s}
+  .comp-card:focus-within{border-color:rgba(167,139,250,.55); box-shadow:0 0 0 3px rgba(167,139,250,.12)}
+  .comp-head{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 13px; background:rgba(255,255,255,.025); border-bottom:1px solid var(--line)}
+  .comp-label{font-size:11.5px; font-weight:800; color:#cfc6ee; letter-spacing:.01em}
+  .comp-count{font:600 10.5px var(--mono); color:var(--dim)}
+  .comp-count.warn{color:var(--amber)}
+  .comp-count.over{color:var(--red)}
+  textarea{
+    width:100%; display:block; border:0; outline:none; resize:vertical; background:transparent;
+    color:var(--text); padding:13px 14px; font-size:13.5px; line-height:1.72; min-height:96px;
+  }
+  textarea::placeholder{color:#59527a}
+  .composer textarea.solo{
+    background:#0b0a13; border:1px solid var(--line); border-radius:14px; min-height:322px; padding:15px 16px;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  .composer textarea.solo:focus{border-color:rgba(167,139,250,.55); box-shadow:0 0 0 3px rgba(167,139,250,.12)}
+
+  /* counter */
+  .counter-card{margin-top:14px; background:#0b0a13; border:1px solid var(--line); border-radius:16px; padding:15px 17px 14px}
+  .count-top{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap}
+  .count-u16{font:800 32px/1 var(--mono); letter-spacing:-.03em; color:var(--green); transition:color .2s}
+  .count-u16.warn{color:var(--amber)}
+  .count-u16.over{color:var(--red)}
+  .count-limit{font:600 15px var(--mono); color:var(--muted)}
+  .count-unit{font:700 10px var(--mono); letter-spacing:.1em; color:var(--dim); border:1px solid var(--line); border-radius:6px; padding:2px 6px}
+  .count-state{margin-left:auto; font-size:11.5px; font-weight:800; padding:4px 10px; border-radius:999px; border:1px solid transparent; white-space:nowrap}
+  .count-state.ok{color:#9ff5d6; background:rgba(52,211,153,.1); border-color:rgba(52,211,153,.3)}
+  .count-state.warn{color:#ffe1a0; background:rgba(251,191,36,.1); border-color:rgba(251,191,36,.32)}
+  .count-state.over{color:#ffc0cb; background:rgba(251,113,133,.12); border-color:rgba(251,113,133,.4)}
+  .count-bar{height:10px; border-radius:999px; background:rgba(255,255,255,.06); overflow:hidden; margin:11px 0 10px; position:relative}
+  .count-bar .fill{height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg,#34d399,#6ee7b7); transition:width .22s ease, background .22s}
+  .count-bar.warn .fill{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+  .count-bar.over .fill{background:linear-gradient(90deg,#fb7185,#f43f5e)}
+  .count-bar .tick{position:absolute; top:0; bottom:0; width:1px; background:rgba(0,0,0,.35)}
+  .count-chips{display:flex; flex-wrap:wrap; gap:6px}
+  .count-chip{font-size:11px; color:var(--muted); background:rgba(255,255,255,.04); border:1px solid var(--line); border-radius:999px; padding:3px 9px; white-space:nowrap}
+  .count-chip b{color:#e6e0fb; font-weight:700; font-family:var(--mono); font-size:11px}
+  .limit-edit{margin-left:auto; display:inline-flex; align-items:center; gap:6px; font-size:11px; color:var(--muted)}
+  .limit-edit input{width:86px; font:700 12px var(--mono); color:var(--text); background:#12101d; border:1px solid var(--line-2); border-radius:8px; padding:5px 8px; outline:none}
+  .limit-edit input:focus{border-color:rgba(167,139,250,.6)}
+
+  /* toolbar */
+  .toolbar{display:flex; flex-wrap:wrap; gap:8px; margin-top:13px}
+  .btn{
+    display:inline-flex; align-items:center; gap:7px; cursor:pointer; user-select:none;
+    border:1px solid var(--line); background:rgba(255,255,255,.05); color:#ece7fb;
+    padding:9px 13px; border-radius:12px; font-size:12.5px; font-weight:700; transition:.15s;
+  }
+  .btn:hover{border-color:var(--line-2); background:rgba(255,255,255,.09)}
+  .btn:active{transform:translateY(1px)}
+  .btn svg{width:14px; height:14px; flex:0 0 auto}
+  .btn.primary{border-color:transparent; background:var(--grad); color:#180c24; box-shadow:0 10px 24px -12px rgba(244,114,182,.75)}
+  .btn.primary:hover{filter:brightness(1.07); background:var(--grad)}
+  .btn.ghost-red{color:#ffb7c3}
+  .btn.ghost-red:hover{border-color:rgba(251,113,133,.5); background:rgba(251,113,133,.1)}
+  .btn:disabled{opacity:.4; cursor:not-allowed}
+  .btn:focus-visible,.field-tab:focus-visible,.platform-switch button:focus-visible,.top-link:focus-visible,.cta-card:focus-visible{
+    outline:2px solid var(--violet); outline-offset:2px;
+  }
+
+  /* ── preview panel ──────────────────────── */
+  .preview-panel{position:sticky; top:78px}
+  .panel{scroll-margin-top:84px}
+  .preview-head{display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap}
+  .name-edit{display:inline-flex; align-items:center; gap:6px; font-size:11px; color:var(--muted)}
+  .name-edit input{width:110px; font:700 12px var(--font); color:var(--text); background:#0b0a13; border:1px solid var(--line); border-radius:9px; padding:6px 9px; outline:none}
+  .name-edit input:focus{border-color:rgba(167,139,250,.55)}
+  .phone-wrap{margin-top:16px}
+  .phone{
+    width:min(388px,100%); margin:0 auto; padding:11px; border-radius:46px;
+    background:linear-gradient(180deg,#221c3a,#0d0b16);
+    border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 42px 90px -38px rgba(124,58,237,.55), 0 24px 60px -30px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.1);
+  }
+  .phone-screen{
+    position:relative; display:flex; flex-direction:column; height:818px;
+    background:#090812; border-radius:36px; overflow:hidden; border:1px solid rgba(255,255,255,.06);
+  }
+  .ph-notch{position:absolute; top:9px; left:50%; transform:translateX(-50%); width:86px; height:20px; border-radius:999px; background:#030208; z-index:5; border:1px solid rgba(255,255,255,.05)}
+  .ph-statusbar{display:flex; justify-content:space-between; align-items:center; padding:13px 22px 5px; font:700 11px var(--mono); color:#cfc8e8}
+  .ph-statusbar .sig{display:inline-flex; gap:3px; align-items:flex-end}
+  .ph-statusbar .sig i{display:block; width:3px; background:#cfc8e8; border-radius:1px}
+  .ph-statusbar .sig i:nth-child(1){height:4px}.ph-statusbar .sig i:nth-child(2){height:6px}.ph-statusbar .sig i:nth-child(3){height:8px}.ph-statusbar .sig i:nth-child(4){height:10px}
+  .ph-header{display:flex; align-items:center; gap:10px; padding:10px 13px 11px; border-bottom:1px solid rgba(255,255,255,.07); background:linear-gradient(180deg, rgba(28,23,48,.92), rgba(14,12,24,.55))}
+  .ph-avatar{width:38px; height:38px; border-radius:50%; background:var(--grad); display:grid; place-items:center; font-weight:900; color:#180c24; font-size:15px; flex:0 0 auto; box-shadow:0 6px 16px -6px rgba(167,139,250,.7)}
+  .ph-title{min-width:0}
+  .ph-title strong{display:block; font-size:14px; font-weight:800; letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:150px}
+  .ph-title span{display:block; font-size:10px; color:var(--muted); white-space:nowrap}
+  .ph-live{margin-left:auto; font:800 9px var(--mono); letter-spacing:.14em; color:#34d399; background:rgba(52,211,153,.1); border:1px solid rgba(52,211,153,.32); padding:3px 7px; border-radius:999px}
+  .ph-chat{flex:1; overflow-y:auto; padding:8px 10px 8px; display:flex; flex-direction:column; gap:6px; overscroll-behavior:contain}
+  .ph-chat > *{flex-shrink:0}
+  .ph-chat::-webkit-scrollbar{width:0}
+  .ph-chat{scrollbar-width:none}
+  .ph-input{display:flex; gap:8px; align-items:center; padding:9px 11px 13px; border-top:1px solid rgba(255,255,255,.07); background:rgba(12,10,20,.92)}
+  .ph-input input{flex:1; min-width:0; background:#141122; border:1px solid var(--line); border-radius:999px; padding:10px 14px; color:var(--text); font-size:12px; outline:none}
+  .ph-input input::placeholder{color:#5f5882}
+  .ph-input input:focus{border-color:rgba(167,139,250,.55)}
+  .ph-input button{width:38px; height:38px; flex:0 0 auto; border-radius:50%; border:0; background:var(--grad); color:#180c24; cursor:pointer; display:grid; place-items:center}
+  .ph-input button:active{transform:scale(.95)}
+  .ph-empty{padding:34px 16px; margin:auto 0; text-align:center; color:var(--muted); font-size:12px; line-height:1.7}
+  .ph-empty .big{font-size:30px; margin-bottom:8px}
+  .ph-empty code{font:600 10.5px var(--mono); background:rgba(255,255,255,.07); padding:2px 6px; border-radius:6px; color:#d9cfff}
+
+  /* chat blocks */
+  .msg-row{display:flex; gap:7px; align-items:flex-end; width:100%; max-width:100%; animation:pop .22s ease both}
+  .msg-row.bot{align-self:flex-start}
+  .msg-row.user{align-self:flex-end; justify-content:flex-end}
+  .msg-row.cont .avatar{visibility:hidden}
+  @keyframes pop{from{opacity:0; transform:translateY(4px)}to{opacity:1; transform:none}}
+  .avatar{flex:0 0 auto; width:27px; height:27px; border-radius:50%; background:linear-gradient(135deg,#3b2f66,#6d4fa8); border:1px solid rgba(255,255,255,.16); display:grid; place-items:center; font-size:10.5px; font-weight:800; color:#efeaff; margin-bottom:2px}
+  .bubble{max-width:79%; padding:8px 12px; border-radius:16px 16px 16px 5px; background:#1b1730; border:1px solid rgba(255,255,255,.09); font-size:13px; line-height:1.55; color:#f6f3ff; word-break:break-word; white-space:pre-wrap}
+  .bubble .q{color:#fff}
+  .msg-row.user .bubble{border-radius:16px 16px 5px 16px; background:linear-gradient(135deg,#7c5ce0,#c05aa0); border-color:transparent; color:#fff}
+  .tok-user{color:#c4b5fd; font-weight:700; background:rgba(167,139,250,.14); padding:0 3px; border-radius:4px}
+  .msg-row.user .tok-user{color:#fff; background:rgba(255,255,255,.18)}
+  .narr{font-size:11.5px; line-height:1.68; color:#a9a2c4; padding:0 8px 0 34px; white-space:pre-wrap; word-break:break-word; animation:pop .22s ease both}
+  .st-card{flex:1; min-width:0; background:linear-gradient(180deg, rgba(31,26,54,.94), rgba(17,14,30,.94)); border:1px solid rgba(167,139,250,.26); border-radius:14px; padding:9px 9px 8px; display:flex; flex-wrap:wrap; gap:5px 6px; box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+  .st-chip{font-size:10.5px; line-height:1.35; color:#d6cdf3; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); border-radius:8px; padding:4px 7px; max-width:100%}
+  .st-outfit{display:flex; gap:6px; width:100%; font-size:11px; line-height:1.5; color:#ddd7f4}
+  .st-outfit-ic{flex:0 0 auto}
+  .st-quote{width:100%; font-size:11px; font-style:italic; color:#c9b8ff; border-left:2px solid rgba(167,139,250,.55); padding-left:8px; line-height:1.55}
+  .st-adult{width:100%; font-size:10.5px; font-weight:800; color:#ff9db0; letter-spacing:.02em}
+  .st-line{width:100%; font-size:11px; line-height:1.5; color:#ddd7f4}
+  .st-meter{flex:1 1 43%; min-width:116px; background:rgba(0,0,0,.24); border:1px solid rgba(255,255,255,.06); border-radius:10px; padding:6px 8px 7px}
+  .st-meter-top{display:flex; justify-content:space-between; align-items:baseline; gap:6px; font-size:10px; font-weight:800; color:#d6cdf3}
+  .st-meter-pct{font-family:var(--mono); font-size:11px}
+  .st-meter-track{height:5px; border-radius:999px; background:rgba(255,255,255,.08); margin-top:5px; overflow:hidden}
+  .st-meter-track i{display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,#a78bfa,#f472b6); width:0; transition:width .35s ease}
+  .st-meter.warn .st-meter-track i{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+  .st-meter.danger .st-meter-track i{background:linear-gradient(90deg,#fb7185,#f97316)}
+  .st-meter-note{font-size:9.5px; color:#938bb2; margin-top:4px; line-height:1.35}
+  .inchat{flex:1; min-width:0; background:rgba(9,26,40,.8); border:1px solid rgba(103,232,249,.26); border-radius:14px; padding:9px 10px; display:flex; flex-direction:column; gap:6px}
+  .inchat-head{font-size:10.5px; font-weight:800; color:#7de6f7; letter-spacing:.01em; display:flex; gap:5px; align-items:center}
+  .inchat-line{display:flex; gap:6px; align-items:flex-start; font-size:11.5px; color:#e8f6ff}
+  .inchat-av{flex:0 0 auto; width:20px; height:20px; border-radius:7px; background:rgba(103,232,249,.16); color:#9eedfb; display:grid; place-items:center; font-size:9.5px; font-weight:800}
+  .inchat-line b{display:block; font-size:9.5px; color:#7de6f7; font-weight:800}
+  .inchat-line p{margin:1px 0 0; line-height:1.45; word-break:break-word}
+  .inchat-note{font-size:10px; color:#8aa7b8; line-height:1.45; border-top:1px dashed rgba(103,232,249,.18); padding-top:5px}
+  .inchat-call{font-size:11px; color:#bdf3ff; display:flex; gap:6px; align-items:center}
+  .img-slot{width:100%; border-radius:14px; overflow:hidden; border:1px dashed rgba(167,139,250,.42); animation:pop .22s ease both}
+  .img-slot-art{height:66px; display:grid; place-items:center; position:relative; background:radial-gradient(130px 84px at 28% 28%, rgba(167,139,250,.5), transparent 70%), radial-gradient(170px 96px at 82% 82%, rgba(244,114,182,.4), transparent 72%), linear-gradient(135deg,#241d44,#33234e 55%,#1a2440)}
+  .img-slot-art::before{content:""; position:absolute; inset:0; background:repeating-linear-gradient(135deg, rgba(255,255,255,.04) 0 2px, transparent 2px 9px)}
+  .img-slot-code{position:relative; font:700 11px var(--mono); color:#fff; background:rgba(0,0,0,.45); border:1px solid rgba(255,255,255,.2); padding:4px 9px; border-radius:8px}
+  .img-slot-cap{font-size:9.5px; color:#a79fca; padding:6px 9px; background:rgba(8,7,14,.6); display:flex; justify-content:space-between; gap:8px}
+
+  .preview-legend{display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:14px auto 0; max-width:420px}
+  .legend-chip{font-size:10.5px; color:var(--muted); border:1px solid var(--line); background:rgba(255,255,255,.03); border-radius:999px; padding:4px 9px; white-space:nowrap}
+  .legend-chip code{font-family:var(--mono); font-size:10px; color:#d9cfff}
+
+  /* ── funnel / footer ────────────────────── */
+  .funnel{max-width:1320px; margin:0 auto; padding:12px clamp(16px,3vw,32px) 6px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px}
+  .sns-banner{max-width:1320px; margin:0 auto; padding:4px clamp(16px,3vw,32px) 6px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:center}
+  .sns-label{font-size:10.5px; font-weight:800; letter-spacing:.14em; color:var(--dim); margin-right:2px}
+  .sns-pill{display:inline-flex; align-items:center; gap:6px; text-decoration:none; font-size:12px; font-weight:700; color:#e6e0fb; padding:8px 13px; border-radius:999px; border:1px solid var(--line); background:rgba(255,255,255,.035); transition:.15s}
+  .sns-pill:hover{border-color:rgba(167,139,250,.55); background:rgba(167,139,250,.12); transform:translateY(-1px)}
+  .sns-pill .arr{color:var(--muted); font-weight:600; font-size:11px}
+  .cta-card{
+    display:flex; align-items:center; gap:14px; padding:16px 18px; border-radius:20px; text-decoration:none;
+    border:1px solid var(--line); background:linear-gradient(135deg, rgba(167,139,250,.13), rgba(244,114,182,.07));
+    transition:transform .15s, border-color .15s, background .15s;
+  }
+  .cta-card:hover{transform:translateY(-2px); border-color:rgba(167,139,250,.55); background:linear-gradient(135deg, rgba(167,139,250,.2), rgba(244,114,182,.11))}
+  .cta-ic{width:44px; height:44px; flex:0 0 auto; border-radius:14px; display:grid; place-items:center; font-size:20px; background:rgba(255,255,255,.06); border:1px solid var(--line)}
+  .cta-body{min-width:0; flex:1}
+  .cta-body small{display:block; font-size:10px; font-weight:800; letter-spacing:.14em; color:var(--violet)}
+  .cta-body strong{display:block; font-size:14px; margin:2px 0 2px; letter-spacing:-.01em}
+  .cta-body span{display:block; font-size:11.5px; color:var(--muted); line-height:1.5}
+  .cta-go{flex:0 0 auto; font-size:11.5px; font-weight:800; color:#180c24; background:var(--grad); padding:8px 12px; border-radius:999px; white-space:nowrap}
+  footer{max-width:1320px; margin:0 auto; padding:16px clamp(16px,3vw,32px) 34px; display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between; font-size:11.5px; color:var(--dim)}
+  footer a{color:var(--muted); text-decoration:none}
+  footer a:hover{color:var(--text); text-decoration:underline}
+
+  /* toast */
+  .toast{
+    position:fixed; left:50%; bottom:26px; transform:translate(-50%, 16px); z-index:80;
+    background:#1c1830; color:#f3f0ff; border:1px solid rgba(167,139,250,.45); border-radius:999px;
+    padding:11px 18px; font-size:12.5px; font-weight:700; box-shadow:0 20px 50px -18px rgba(0,0,0,.9);
+    opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; max-width:min(92vw,520px); text-align:center;
+  }
+  .toast.show{opacity:1; transform:translate(-50%,0)}
+  .toast.err{border-color:rgba(251,113,133,.55)}
+
+  /* ── responsive ─────────────────────────── */
+  @media (max-width:1080px){
+    .app{grid-template-columns:minmax(0,1fr)}
+    .preview-panel{position:static}
+    .phone-screen{height:620px}
+    .funnel{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:720px){
+    .topbar-in{padding:10px 14px; flex-wrap:nowrap; gap:8px}
+    .top-link:not(.hot){display:none}
+    .top-link.hot{padding:7px 10px; font-size:11px}
+    textarea{font-size:16px}
+    .brand-sub{display:none}
+    .top-links{gap:6px}
+    .top-link{padding:7px 10px; font-size:11px}
+    .app{padding:16px 12px 4px; gap:14px}
+    .panel{border-radius:18px; padding:14px}
+    .platform-switch{width:100%}
+    .platform-switch button{flex:1; padding:8px 6px; font-size:11.5px}
+    .funnel{grid-template-columns:1fr; padding:10px 12px 4px}
+    .cta-card{padding:14px; gap:11px; flex-wrap:wrap}
+    .cta-go{margin-left:55px}
+    footer{padding:14px 14px 26px}
+    .phone{border-radius:38px; padding:8px}
+    .phone-screen{border-radius:30px; height:884px}
+    textarea.solo{min-height:250px}
+    .count-u16{font-size:27px}
+    .btn{padding:9px 11px; font-size:12px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important; transition:none !important; scroll-behavior:auto !important}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#top" aria-label="KIMO Studio 홈">
+      <span class="brand-mark" aria-hidden="true">K</span>
+      <span>
+        <span class="brand-name">KIMO STUDIO</span>
+        <span class="brand-sub">AI Character Prompt &amp; Status Box Counter · Live Previewer</span>
+      </span>
+    </a>
+    <nav class="top-links" aria-label="KIMO 링크">
+      <a class="top-link hot" href="https://kimoworks.gumroad.com/l/ai-character-creator-pro-kit" target="_blank" rel="noopener noreferrer">Creator Pro Kit · $9 ↗</a>
+      <a class="top-link" href="https://www.whif.io/playroom/fc8d375e-7652-4e0c-9c88-c284bbb04e32" target="_blank" rel="noopener noreferrer">WHIF 플레이룸 ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main class="app" id="top">
+  <!-- ══════════ EDITOR ══════════ -->
+  <section class="panel editor-panel" aria-labelledby="editorTitle">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">STEP 01 · PROMPT COUNTER</p>
+        <h1 id="editorTitle">프롬프트 · UTF-16 글자수 카운터</h1>
+      </div>
+      <div class="platform-switch" id="platformSwitch" role="tablist" aria-label="플랫폼 선택">
+        <button type="button" role="tab" data-platform="whif" aria-selected="true">WHIF</button>
+        <button type="button" role="tab" data-platform="crack" aria-selected="false">Crack</button>
+        <button type="button" role="tab" data-platform="bubble" aria-selected="false">BubbleChat</button>
+        <button type="button" role="tab" data-platform="custom" aria-selected="false">직접 설정</button>
+      </div>
+    </div>
+    <p class="platform-note" id="platformNote"></p>
+
+    <div class="field-tabs" id="fieldTabs" role="tablist" aria-label="필드 선택"></div>
+    <p class="field-hint" id="fieldHint"></p>
+
+    <div class="composer" id="composer"></div>
+
+    <div class="counter-card" aria-live="off">
+      <div class="count-top">
+        <span class="count-u16" id="countU16">0</span>
+        <span class="count-limit" id="countLimit">/ 3,000</span>
+        <span class="count-unit">UTF-16</span>
+        <span class="count-state ok" id="countState">여유 3,000자</span>
+      </div>
+      <div class="count-bar" id="countBar"><div class="fill" id="countFill"></div><span class="tick" style="left:80%" title="80%"></span></div>
+      <div class="count-chips">
+        <span class="count-chip">문자(코드포인트) <b id="statCp">0</b></span>
+        <span class="count-chip">이모지 <b id="statEmoji">0</b></span>
+        <span class="count-chip">줄 <b id="statLines">0</b></span>
+        <span class="count-chip">공백 제외 <b id="statNoSpace">0</b></span>
+        <label class="limit-edit" id="limitEdit" hidden>한도 <input type="number" id="limitInput" min="1" step="100" inputmode="numeric" aria-label="직접 설정 한도"></label>
+      </div>
+    </div>
+
+    <div class="toolbar" role="toolbar" aria-label="복사 및 내보내기">
+      <button type="button" class="btn primary" id="btnCopy" title="제로폭 문자 제거·줄 정리 후 클립보드로 복사">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+        깔끔 복사
+      </button>
+      <button type="button" class="btn" id="btnMd" title="이 플랫폼의 모든 필드를 Markdown(.md)으로 내보내기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 19h16"/></svg>
+        .md 내보내기
+      </button>
+      <button type="button" class="btn" id="btnJson" title="모든 필드·글자수·설정을 JSON(.json)으로 내보내기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4c-2 0-3 1-3 3v2c0 1-.5 2-2 3 1.5 1 2 2 2 3v2c0 2 1 3 3 3"/><path d="M16 4c2 0 3 1 3 3v2c0 1 .5 2 2 3-1.5 1-2 2-2 3v2c0 2-1 3-3 3"/></svg>
+        .json 내보내기
+      </button>
+      <button type="button" class="btn" id="btnImport" title="KIMO Studio에서 내보낸 .json 불러오기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0 4 4m-4-4L8 8"/><path d="M4 19h16"/></svg>
+        가져오기
+      </button>
+      <button type="button" class="btn" id="btnSample" title="이 필드에 예시 텍스트 채우기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.9L19 9.8l-5.1 1.9L12 16.6l-1.9-4.9L5 9.8l5.1-1.9L12 3z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"/></svg>
+        예시 채우기
+      </button>
+      <button type="button" class="btn" id="btnTemplate" title="6줄 자동 상태창 틀을 커서 위치에 삽입">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="M3 14l9 5 9-5"/></svg>
+        상태창 틀 삽입
+      </button>
+      <button type="button" class="btn ghost-red" id="btnClear" title="현재 필드 비우기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13"/></svg>
+        지우기
+      </button>
+      <input type="file" id="fileImport" accept="application/json,.json" hidden>
+    </div>
+  </section>
+
+  <!-- ══════════ PREVIEW ══════════ -->
+  <section class="panel preview-panel" aria-labelledby="previewTitle">
+    <div class="preview-head">
+      <div>
+        <p class="eyebrow">STEP 02 · LIVE PREVIEW</p>
+        <h2 id="previewTitle">모바일 채팅 · 상태창 미리보기</h2>
+      </div>
+      <label class="name-edit">캐릭터명 <input id="charName" type="text" maxlength="16" value="한서율" autocomplete="off"></label>
+    </div>
+
+    <div class="phone-wrap">
+      <div class="phone" id="phone">
+        <div class="phone-screen">
+          <div class="ph-notch" aria-hidden="true"></div>
+          <div class="ph-statusbar" aria-hidden="true">
+            <span>23:40</span>
+            <span class="sig"><i></i><i></i><i></i><i></i></span>
+            <span>5G ▮</span>
+          </div>
+          <div class="ph-header">
+            <div class="ph-avatar" id="phAvatar">한</div>
+            <div class="ph-title">
+              <strong id="phName">한서율</strong>
+              <span>자동 상태창 ON · 실시간 미리보기</span>
+            </div>
+            <span class="ph-live">LIVE</span>
+          </div>
+          <div class="ph-chat" id="phChat" aria-live="polite"></div>
+          <form class="ph-input" id="phInputForm" autocomplete="off">
+            <input id="phInput" type="text" maxlength="200" placeholder="메시지를 입력해 보세요 (미리보기 전용)" aria-label="미리보기 메시지 입력">
+            <button type="submit" aria-label="전송">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m0 0-6-6m6 6-6 6"/></svg>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="preview-legend" aria-label="지원 문법">
+      <span class="legend-chip"><code>📅📍👔👗 ⚡🤍 💭 🔞</code> 상태창</span>
+      <span class="legend-chip"><code>💬</code> 인챗 메신저</span>
+      <span class="legend-chip"><code>{{img::ID}}</code></span>
+      <span class="legend-chip"><code>"대사"</code> 말풍선</span>
+    </div>
+  </section>
+</main>
+
+<section class="funnel" aria-label="KIMO Studio 추천 리소스">
+  <a class="cta-card" href="https://kimoworks.gumroad.com/l/free-starter-pack" target="_blank" rel="noopener noreferrer">
+    <span class="cta-ic" aria-hidden="true">🎁</span>
+    <span class="cta-body">
+      <small>KIMOWORKS · GUMROAD · $0+</small>
+      <strong>Free Starter Pack</strong>
+      <span>자동 상태창 스타터 + 고텐션 롤플레이 훅 10종 · 17페이지 PDF</span>
+    </span>
+    <span class="cta-go">무료로 받기 ↗</span>
+  </a>
+  <a class="cta-card" href="https://kimoworks.gumroad.com/l/ai-character-creator-pro-kit" target="_blank" rel="noopener noreferrer">
+    <span class="cta-ic" aria-hidden="true">⚡</span>
+    <span class="cta-body">
+      <small>KIMOWORKS · GUMROAD · $9</small>
+      <strong>AI Character Creator Pro Kit</strong>
+      <span>자동 상태창 · 시스템 창 · 인챗 UI 템플릿 6종 + 41페이지 PDF</span>
+    </span>
+    <span class="cta-go">Gumroad에서 보기 ↗</span>
+  </a>
+  <a class="cta-card" href="https://kimoworks.gumroad.com/l/cg-prompt-bible" target="_blank" rel="noopener noreferrer">
+    <span class="cta-ic" aria-hidden="true">🎨</span>
+    <span class="cta-body">
+      <small>KIMOWORKS · GUMROAD · $15</small>
+      <strong>2.5D CG Prompt Bible</strong>
+      <span>2.5D 다크 로맨스 일관성 얼굴·의상·장면 프롬프트 60+ · 44페이지 PDF</span>
+    </span>
+    <span class="cta-go">Gumroad에서 보기 ↗</span>
+  </a>
+</section>
+
+<nav class="sns-banner" aria-label="@kimoworks 채널">
+  <span class="sns-label">@KIMOWORKS</span>
+  <a class="sns-pill" href="https://x.com/kimoworks" target="_blank" rel="noopener noreferrer">𝕏 X · @kimoworks <span class="arr">↗</span></a>
+  <a class="sns-pill" href="https://www.whif.io/playroom/fc8d375e-7652-4e0c-9c88-c284bbb04e32" target="_blank" rel="noopener noreferrer">🎭 WHIF 플레이룸 · 블랙 아카이브: 4인 전담 가이드 <span class="arr">↗</span></a>
+  <a class="sns-pill" href="https://www.whif.io/universes/80d4e0df-60df-4302-9856-d6de93565f3b" target="_blank" rel="noopener noreferrer">🖤 WHIF 작품 · 블랙 아카이브: 제0관리국 <span class="arr">↗</span></a>
+</nav>
+
+<footer>
+  <span>© 2026 KIMO STUDIO · @kimoworks — 모든 텍스트는 브라우저 로컬에서만 처리됩니다 (서버 전송 없음).</span>
+  <span>무료 도구 · <a href="https://kimoworks.gumroad.com/l/free-starter-pack" target="_blank" rel="noopener noreferrer">Free Starter Pack ↗</a> · <a href="https://kimoworks.gumroad.com/l/ai-character-creator-pro-kit" target="_blank" rel="noopener noreferrer">Creator Pro Kit ↗</a> · <a href="https://kimoworks.gumroad.com/l/cg-prompt-bible" target="_blank" rel="noopener noreferrer">CG Prompt Bible ↗</a> · <a href="https://x.com/kimoworks" target="_blank" rel="noopener noreferrer">X @kimoworks ↗</a></span>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ── error capture (verified in automated test) ── */
+  window.__kimoErrors = [];
+  window.addEventListener("error", function(e){ window.__kimoErrors.push(String(e.message || e.error)); });
+
+  /* ══════════════════════════════════════════
+     PLATFORM LIMITS
+     ══════════════════════════════════════════ */
+  var PLATFORMS = {
+    whif: {
+      id: "whif", name: "위프 (WHIF)",
+      note: "WHIF 캐릭터 등록 화면의 표시 한도 기준. <b>프롬프트는 캐릭터 프롬프트 · 예시 말투 · 시스템창(명령/예시) 합산</b>으로 카운트됩니다.",
+      fields: [
+        { id: "whif_prompt", label: "프롬프트 (합산)", limit: 3000, kind: "composite",
+          hint: "<span class='k'>프롬프트 합산 3,000 UTF-16</span> · 캐릭터 프롬프트 + 예시 말투(상황/답변) + 시스템창 명령 + 시스템창 예시를 모두 더한 한도입니다.",
+          components: [
+            { id: "main", label: "캐릭터 프롬프트", ph: "# 기본 정보\n- 이름: …\n# 성격 & 말투\n…" },
+            { id: "sit",  label: "예시 말투 — 상황", ph: "1. 상황: {{user}}가 국장실 문을 잠그고 다가온다." },
+            { id: "ans",  label: "예시 말투 — 답변", ph: "(은테 안경을 벗어 책상에 내려놓는다)\n\"문까지 잠그다니, 각오가 단단하군.\"" },
+            { id: "cmd",  label: "시스템창 — 명령", ph: "매 턴 첫 줄부터 6줄 상태창을 출력한다(📅📍👔👗 ⚡🤍 💭 🔞)." },
+            { id: "ex",   label: "시스템창 — 예시", ph: "📅 12월 19일 밤 9:40 | 📍 제0관리국 지하 2층 · 라커룸 앞\n👔 …\n👗 …\n⚡ 침식도 62% | 🤍 애정 55% · 대기 중\n💭 …\n🔞 0회" }
+          ] },
+        { id: "whif_intro", label: "캐릭터 소개", limit: 5000,
+          hint: "<span class='k'>캐릭터 소개 5,000 UTF-16</span> · 유저에게 공개되는 소개문. 📷 에셋 해금 힌트 태그·19+ 고지 포함 가능." },
+        { id: "whif_chapter", label: "챕터 (도입부)", limit: 1000,
+          hint: "<span class='k'>챕터(도입부) 1,000 UTF-16</span> · 제목은 별도 10자 한도. {{img::ID}} 코드와 💬 메신저 블록을 넣으면 오른쪽 미리보기에 그대로 렌더됩니다." },
+        { id: "whif_comment", label: "작가 코멘트", limit: 1000,
+          hint: "<span class='k'>작가 코멘트 1,000 UTF-16</span> · 캐릭터 페이지 하단에 노출되는 작가의 인사·안내문." }
+      ]
+    },
+    crack: {
+      id: "crack", name: "크랙 (Crack)",
+      note: "크랙 캐릭터 빌더 화면 카운터 기준. <b>프롬프트는 기본 프롬프트 + 등장인물 설명 합산</b>으로 카운트됩니다.",
+      fields: [
+        { id: "crack_prompt", label: "프롬프트 (합산)", limit: 2400, kind: "composite",
+          hint: "<span class='k'>프롬프트 합산 2,400 UTF-16</span> · 기본 프롬프트 + 등장인물 설명(각 100자 내외)을 모두 더한 한도입니다.",
+          components: [
+            { id: "main",  label: "기본 프롬프트", ph: "# 출력 형식\n매 턴 6줄 상태창을 출력한다…" },
+            { id: "char1", label: "등장인물 1 — 설명", ph: "제0관리국 국장 · 냉철한 통제광…" },
+            { id: "char2", label: "등장인물 2 — 설명", ph: "제0관리국 부국장 · 능글맞은 유혹공…" }
+          ] },
+        { id: "crack_desc", label: "캐릭터 설명", limit: 1000,
+          hint: "<span class='k'>캐릭터 설명 1,000 UTF-16</span> · 한 줄 캐치프레이즈 + 소개글." },
+        { id: "crack_intro", label: "인트로", limit: 1500,
+          hint: "<span class='k'>인트로 1,500 UTF-16</span> · 첫 장면 도입부 (배경 한도 500은 별도)." },
+        { id: "crack_example", label: "예시 대화", limit: 2000,
+          hint: "<span class='k'>예시 대화 2,000 UTF-16</span> · 예시 대화 5쌍 합산 한도." },
+        { id: "crack_guide", label: "플레이 가이드", limit: 500,
+          hint: "<span class='k'>플레이 가이드 500 UTF-16</span>" },
+        { id: "crack_bg", label: "배경", limit: 500,
+          hint: "<span class='k'>배경 500 UTF-16</span> · 첫 장면의 배경 설명." }
+      ]
+    },
+    bubble: {
+      id: "bubble", name: "버블챗 (BubbleChat)",
+      note: "버블챗 공식 가이드·2026.01 개편 공지 기준. <b>통합형과 조합형은 혼용 불가</b>이며, 조합형 캐릭터 프롬프트는 입력 칸 합산으로 카운트합니다.",
+      fields: [
+        { id: "bc_prompt", label: "조합형 프롬프트 (합산)", limit: 5800, kind: "composite",
+          hint: "<span class='k'>조합형 캐릭터 프롬프트 합산 5,800 UTF-16</span> · 직업 / 성격 / 말투 / 관심사 / 추가 설명을 모두 더한 한도(2026.01 공지 기준).",
+          components: [
+            { id: "job",   label: "직업", ph: "제0관리국 국장 · S급 정신계 에스퍼" },
+            { id: "per",   label: "성격", ph: "극단적 완벽주의자이자 냉철한 통제광…" },
+            { id: "tone",  label: "말투", ph: "짧고 차분하게 끊어 던진다. \"규정을 어겼군.\"" },
+            { id: "int",   label: "관심사", ph: "관리국 규정과 통제, 제어 링, 위스키, 은테 안경…" },
+            { id: "extra", label: "추가 설명", ph: "# 출력 형식\n매 턴 최상단 6줄 상태창…" }
+          ] },
+        { id: "bc_keyword", label: "키워드북 항목", limit: 500,
+          hint: "<span class='k'>키워드북 항목 500 UTF-16</span> · 항목당 키워드 최대 5개, 정확히 일치할 때 발동." },
+        { id: "bc_integrated", label: "통합형 프롬프트", limit: 50000,
+          hint: "<span class='k'>통합형 프롬프트 50,000 UTF-16</span> · 캐릭터 × 세계관 × 씬 통합형 전용." },
+        { id: "bc_integrated_set", label: "통합형 설정집", limit: 10000,
+          hint: "<span class='k'>통합형 설정집 10,000 UTF-16</span> · 통합형 프롬프트에 추가로 얹는 설정집." }
+      ]
+    },
+    custom: {
+      id: "custom", name: "직접 설정",
+      note: "어떤 플랫폼·상황에도 맞출 수 있는 <b>자유 한도 모드</b>. 아래 한도 숫자를 직접 바꿔 쓰세요.",
+      fields: [
+        { id: "custom_main", label: "내 프롬프트", limit: 3000, editableLimit: true,
+          hint: "<span class='k'>한도 직접 설정</span> · 플랫폼 한도가 바뀌었거나 다른 사이트를 쓸 때 숫자만 바꾸면 됩니다." }
+      ]
+    }
+  };
+
+  /* ══════════════════════════════════════════
+     DEMO / TEMPLATES
+     ══════════════════════════════════════════ */
+  var DEMO_CHAPTER =
+"📅 12월 19일 밤 9:40 | 📍 제0관리국 지하 2층 라커룸 앞\n" +
+"👔 블랙 전술 하네스, 민소매 티, 땀에 젖은 와인빛 흑발\n" +
+"👗 {{user}}의 야근 후 차림\n" +
+"⚡ 침식도 62% | 🤍 애정 55% · 대기 중\n" +
+"💭 오늘은 국장 얘기 없이 나만 보고 웃어 주면 좋겠는데.\n" +
+"🔞 0회\n\n" +
+"{{img::dcVRHW}}\n\n" +
+"늦은 밤, 임무를 마치고 돌아온 {{user}}. 라커룸 앞의 192cm 거구가 고개를 돌리자 웃는다.\n\n" +
+"\"{{user}}, 나 왔어요.\"\n" +
+"\"한 시간 전부터 여기 있었는데.\"\n\n" +
+"그가 두 걸음에 코앞까지 다가온다. 젖은 소나무와 화약 냄새.\n\n" +
+"\"오늘은 다친 데 하나도 없어요. 진짜 잘했죠?\"\n" +
+"\"칭찬 한 번만 해 줘요. 응?\"\n\n" +
+"💬 [관리국 내부망 — 한서율]\n" +
+"👤 한서율: 라커룸 앞에서 뭐 하는 거지.\n" +
+"📎 주머니 속 단말이 짧게 진동한다.";
+  var DEMO_STATUS =
+"📅 12월 19일 밤 9:40 | 📍 제0관리국 지하 4층 · 국장실\n" +
+"👔 차콜 쓰리피스 수트, 은테 안경\n" +
+"👗 {{user}}의 착장\n" +
+"⚡ 침식도 68% | 🤍 집착 71% · 계약 전\n" +
+"💭 저 사람은 이 문을 넘는 순간부터 내 것이야.\n" +
+"🔞 0회";
+
+  var STATUS_TEMPLATE = DEMO_STATUS;
+
+  /* ══════════════════════════════════════════
+     STATE
+     ══════════════════════════════════════════ */
+  var STORAGE_KEY = "kimo-prompt-studio-v1";
+  var state = loadState();
+  var lastTextarea = null;
+  var previewTimer = null;
+  var saveTimer = null;
+
+  function freshState(){
+    return { v: 1, platform: "whif", active: { whif: "whif_chapter" }, texts: {}, charName: "한서율", customLimit: 3000, userBubbles: [] };
+  }
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(raw){
+        var s = JSON.parse(raw);
+        if(s && typeof s === "object"){
+          var base = freshState();
+          base.platform = PLATFORMS[s.platform] ? s.platform : "whif";
+          base.active = (s.active && typeof s.active === "object") ? s.active : {};
+          base.texts = (s.texts && typeof s.texts === "object") ? s.texts : {};
+          base.charName = typeof s.charName === "string" && s.charName.trim() ? s.charName : "한서율";
+          base.customLimit = Number(s.customLimit) > 0 ? Math.floor(Number(s.customLimit)) : 3000;
+          base.userBubbles = Array.isArray(s.userBubbles) ? s.userBubbles.filter(function(x){ return typeof x === "string"; }) : [];
+          return base;
+        }
+      }
+    }catch(e){ /* ignore corrupted storage */ }
+    var f = freshState();
+    f.texts.whif_chapter = DEMO_CHAPTER;   // first visit: show the live preview working
+    return f;
+  }
+  function save(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+  }
+  function scheduleSave(){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(save, 350);
+  }
+
+  /* ══════════════════════════════════════════
+     HELPERS
+     ══════════════════════════════════════════ */
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+  function rich(s){
+    return esc(s).replace(/\{\{\s*user\s*\}\}/g, '<span class="tok-user">{{user}}</span>');
+  }
+  function fmt(n){ return Number(n).toLocaleString("en-US"); }
+  function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
+
+  function stats(str){
+    str = String(str || "");
+    var utf16 = str.length;
+    var cp = 0, emoji = 0, noSpace = 0, lines = 0;
+    if(str.length){
+      for(var i = 0; i < str.length; i++){
+        var c = str.charCodeAt(i);
+        if(c >= 0xD800 && c <= 0xDBFF){ emoji++; i++; cp++; }
+        else cp++;
+      }
+      var stripped = str.replace(/\s/g, "");
+      var ns = 0;
+      for(var j = 0; j < stripped.length; j++){
+        var d = stripped.charCodeAt(j);
+        if(d >= 0xD800 && d <= 0xDBFF) j++;
+        ns++;
+      }
+      noSpace = ns;
+      lines = str.split("\n").length;
+    }
+    return { utf16: utf16, cp: cp, emoji: emoji, noSpace: noSpace, lines: lines };
+  }
+
+  function stateFor(used, limit){
+    if(!limit) return "ok";
+    if(used > limit) return "over";
+    if(used / limit >= 0.8) return "warn";
+    return "ok";
+  }
+
+  /* ══════════════════════════════════════════
+     STATE ACCESSORS
+     ══════════════════════════════════════════ */
+  function getPlatform(){ return PLATFORMS[state.platform]; }
+  function getField(fieldId){
+    var p = getPlatform();
+    for(var i = 0; i < p.fields.length; i++) if(p.fields[i].id === fieldId) return p.fields[i];
+    return p.fields[0];
+  }
+  function getActiveFieldId(){
+    var p = getPlatform();
+    var id = state.active[p.id];
+    for(var i = 0; i < p.fields.length; i++) if(p.fields[i].id === id) return id;
+    state.active[p.id] = p.fields[0].id;
+    return p.fields[0].id;
+  }
+  function getActiveField(){ return getField(getActiveFieldId()); }
+  function fieldLimit(field){
+    if(field.editableLimit) return state.customLimit;
+    return field.limit;
+  }
+  function getText(fieldId){
+    var v = state.texts[fieldId];
+    return typeof v === "string" ? v : "";
+  }
+  function setText(fieldId, val){
+    state.texts[fieldId] = val;
+  }
+  function getComp(fieldId, compId){
+    var v = state.texts[fieldId];
+    return (v && typeof v === "object" && typeof v[compId] === "string") ? v[compId] : "";
+  }
+  function setComp(fieldId, compId, val){
+    if(!state.texts[fieldId] || typeof state.texts[fieldId] !== "object" || Array.isArray(state.texts[fieldId])){
+      state.texts[fieldId] = {};
+    }
+    state.texts[fieldId][compId] = val;
+  }
+  function fieldPlainText(field){
+    if(field.kind === "composite"){
+      var parts = [];
+      for(var i = 0; i < field.components.length; i++){
+        var t = getComp(field.id, field.components[i].id);
+        if(t && t.trim() !== "") parts.push(t);
+      }
+      return parts.join("\n\n");
+    }
+    return getText(field.id);
+  }
+  function fieldStats(field){
+    if(field.kind === "composite"){
+      var total = { utf16: 0, cp: 0, emoji: 0, noSpace: 0, lines: 0 };
+      for(var i = 0; i < field.components.length; i++){
+        var s = stats(getComp(field.id, field.components[i].id));
+        total.utf16 += s.utf16; total.cp += s.cp; total.emoji += s.emoji; total.noSpace += s.noSpace;
+        total.lines += s.lines;
+      }
+      return total;
+    }
+    return stats(getText(field.id));
+  }
+
+  /* ══════════════════════════════════════════
+     CLEAN / EXPORT
+     ══════════════════════════════════════════ */
+  function cleanText(s){
+    return String(s || "")
+      .replace(/\r\n?/g, "\n")
+      .replace(/[\u200B-\u200D\uFEFF\u2060\u180E]/g, "")
+      .replace(/[ \t]+$/gm, "")
+      .replace(/[ \t]+\n/g, "\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+  }
+  function cleanFieldText(field){
+    if(field.kind === "composite"){
+      var parts = [];
+      for(var i = 0; i < field.components.length; i++){
+        var t = cleanText(getComp(field.id, field.components[i].id));
+        if(t) parts.push("## " + field.components[i].label + "\n\n" + t);
+      }
+      return parts.join("\n\n");
+    }
+    return cleanText(getText(field.id));
+  }
+
+  function isoLocal(d){
+    function p(n){ return (n < 10 ? "0" : "") + n; }
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+
+  function buildMd(){
+    var p = getPlatform(), now = new Date();
+    var out = [];
+    out.push("# KIMO Studio — " + p.name + " 내보내기");
+    out.push("");
+    out.push("> 내보낸 시각: " + isoLocal(now) + " (Asia/Seoul) · KIMO Studio v1.0.0 · @kimoworks");
+    out.push("> 카운터 기준: UTF-16 code units (플랫폼 화면 카운터와 동일)");
+    out.push("");
+    out.push("| 필드 | UTF-16 | 한도 | 상태 | 문자 | 이모지 |");
+    out.push("|---|---:|---:|---|---:|---:|");
+    for(var i = 0; i < p.fields.length; i++){
+      var f = p.fields[i], st = fieldStats(f), lim = fieldLimit(f);
+      var stateLabel = stateFor(st.utf16, lim) === "over" ? "초과" : (stateFor(st.utf16, lim) === "warn" ? "임박" : "여유");
+      out.push("| " + f.label + " | " + fmt(st.utf16) + " | " + fmt(lim) + " | " + stateLabel + " | " + fmt(st.cp) + " | " + fmt(st.emoji) + " |");
+    }
+    out.push("");
+    var activeId = getActiveFieldId();
+    var ordered = p.fields.slice().sort(function(a, b){
+      if(a.id === activeId) return -1; if(b.id === activeId) return 1; return 0;
+    });
+    for(var k = 0; k < ordered.length; k++){
+      var fld = ordered[k];
+      var txt = cleanFieldText(fld);
+      if(!txt) continue;
+      var stt = fieldStats(fld);
+      out.push("---");
+      out.push("");
+      out.push("## " + fld.label + "  ·  " + fmt(stt.utf16) + " / " + fmt(fieldLimit(fld)) + " UTF-16");
+      out.push("");
+      out.push(txt);
+      out.push("");
+    }
+    return out.join("\n");
+  }
+
+  function buildJson(){
+    var p = getPlatform(), now = new Date();
+    var activeId = getActiveFieldId();
+    var fields = p.fields.map(function(f){
+      var st = fieldStats(f), lim = fieldLimit(f);
+      var obj = {
+        id: f.id, label: f.label, limit: lim,
+        utf16: st.utf16, codePoints: st.cp, emoji: st.emoji, lines: st.lines, noSpace: st.noSpace,
+        ratio: lim ? Math.round((st.utf16 / lim) * 1000) / 1000 : null,
+        status: stateFor(st.utf16, lim)
+      };
+      if(f.kind === "composite"){
+        obj.text = fieldPlainText(f);
+        obj.components = f.components.map(function(c){
+          var cs = stats(getComp(f.id, c.id));
+          return { id: c.id, label: c.label, utf16: cs.utf16, codePoints: cs.cp, emoji: cs.emoji, lines: cs.lines, text: getComp(f.id, c.id) };
+        });
+      } else {
+        obj.text = getText(f.id);
+      }
+      return obj;
+    });
+    return JSON.stringify({
+      app: "KIMO Studio",
+      version: "1.0.0",
+      generator: "@kimoworks",
+      exportedAt: now.toISOString(),
+      platform: { id: p.id, name: p.name },
+      activeField: activeId,
+      charName: state.charName,
+      counterUnit: "UTF-16 code units",
+      fields: fields,
+      links: {
+        freeStarterPack: "https://kimoworks.gumroad.com/l/free-starter-pack",
+        creatorProKit: "https://kimoworks.gumroad.com/l/ai-character-creator-pro-kit",
+        cgPromptBible: "https://kimoworks.gumroad.com/l/cg-prompt-bible",
+        whifPlayroom: "https://www.whif.io/playroom/fc8d375e-7652-4e0c-9c88-c284bbb04e32",
+        x: "https://x.com/kimoworks"
+      }
+    }, null, 2);
+  }
+
+  /* ══════════════════════════════════════════
+     RENDER — EDITOR
+     ══════════════════════════════════════════ */
+  function renderPlatformSwitch(){
+    var btns = $("platformSwitch").querySelectorAll("button");
+    for(var i = 0; i < btns.length; i++){
+      var on = btns[i].getAttribute("data-platform") === state.platform;
+      btns[i].classList.toggle("active", on);
+      btns[i].setAttribute("aria-selected", on ? "true" : "false");
+    }
+    $("platformNote").innerHTML = getPlatform().note;
+  }
+
+  function renderFieldTabs(){
+    var p = getPlatform();
+    var activeId = getActiveFieldId();
+    var html = "";
+    for(var i = 0; i < p.fields.length; i++){
+      var f = p.fields[i], st = fieldStats(f), lim = fieldLimit(f);
+      var cls = stateFor(st.utf16, lim);
+      html += '<button type="button" role="tab" class="field-tab' + (f.id === activeId ? " active" : "") + '" data-field="' + esc(f.id) + '" aria-selected="' + (f.id === activeId) + '">' +
+        '<span class="dot ' + cls + '"></span>' + esc(f.label) +
+        '<span class="tab-lim">' + fmt(lim) + '</span></button>';
+    }
+    $("fieldTabs").innerHTML = html;
+  }
+
+  function updateFieldTabDots(){
+    var p = getPlatform();
+    var tabs = $("fieldTabs").querySelectorAll(".field-tab");
+    for(var i = 0; i < tabs.length; i++){
+      var f = getField(tabs[i].getAttribute("data-field"));
+      var st = fieldStats(f), lim = fieldLimit(f);
+      var dot = tabs[i].querySelector(".dot");
+      dot.className = "dot " + stateFor(st.utf16, lim);
+    }
+  }
+
+  function autoGrow(ta){
+    if(!ta || !ta.classList.contains("solo")){
+      if(ta){ ta.style.height = "auto"; ta.style.height = Math.max(96, ta.scrollHeight + 2) + "px"; }
+    }
+  }
+
+  function renderComposer(){
+    var f = getActiveField();
+    var wrap = $("composer");
+    wrap.innerHTML = "";
+    $("fieldHint").innerHTML = f.hint || "";
+
+    if(f.kind === "composite"){
+      f.components.forEach(function(c, idx){
+        var card = document.createElement("div");
+        card.className = "comp-card";
+        var head = document.createElement("div");
+        head.className = "comp-head";
+        var lab = document.createElement("label");
+        lab.className = "comp-label";
+        lab.setAttribute("for", "ta_" + c.id);
+        lab.textContent = c.label;
+        var cnt = document.createElement("span");
+        cnt.className = "comp-count";
+        cnt.id = "cc_" + c.id;
+        head.appendChild(lab); head.appendChild(cnt);
+        var ta = document.createElement("textarea");
+        ta.id = "ta_" + c.id;
+        ta.setAttribute("data-comp", c.id);
+        ta.setAttribute("data-field", f.id);
+        ta.placeholder = c.ph || "";
+        ta.spellcheck = false;
+        ta.value = getComp(f.id, c.id);
+        ta.rows = 3;
+        ta.setAttribute("aria-label", c.label + " 입력");
+        ta.addEventListener("input", function(){
+          setComp(f.id, c.id, ta.value);
+          autoGrow(ta);
+          refresh();
+        });
+        ta.addEventListener("focus", function(){ lastTextarea = ta; });
+        card.appendChild(head); card.appendChild(ta);
+        wrap.appendChild(card);
+      });
+    } else {
+      var ta = document.createElement("textarea");
+      ta.id = "ta_solo";
+      ta.className = "solo";
+      ta.setAttribute("data-field", f.id);
+      ta.placeholder = f.id === "whif_chapter" || f.id === "crack_intro"
+        ? "도입부(챕터) 본문을 붙여넣어 보세요.\n\n📅 12월 19일 밤 9:40 | 📍 제0관리국 지하 4층 · 국장실\n👔 …\n👗 …\n⚡ 침식도 68% | 🤍 집착 71% · 계약 전\n💭 …\n🔞 0회\n\n{{img::ID}}\n\n\"대사\"\n\n💬 [관리국 내부망 — 한서율]\n👤 한서율: …\n📎 …"
+        : "텍스트를 붙여넣거나 입력하세요…";
+      ta.spellcheck = false;
+      ta.value = getText(f.id);
+      ta.setAttribute("aria-label", f.label + " 입력");
+      ta.addEventListener("input", function(){
+        setText(f.id, ta.value);
+        refresh();
+      });
+      ta.addEventListener("focus", function(){ lastTextarea = ta; });
+      wrap.appendChild(ta);
+    }
+    // refresh derived UI (counters, dots, preview)
+    updateCounts();
+    renderPreview();
+    updateToolbar();
+    // auto grow composites after insertion into DOM
+    var tas = wrap.querySelectorAll("textarea");
+    for(var i = 0; i < tas.length; i++) autoGrow(tas[i]);
+    syncLimitInput();
+  }
+
+  function updateToolbar(){
+    var f = getActiveField();
+    var sampleBtn = $("btnSample");
+    sampleBtn.style.display = (f.kind === "composite") ? "none" : "";
+    sampleBtn.textContent = "";
+    sampleBtn.title = "이 필드에 예시 텍스트 채우기";
+    sampleBtn.appendChild(document.createTextNode(
+      (f.id === "whif_chapter" || f.id === "crack_intro") ? "✨ 예시 채우기" : "✨ 상태창 예시"
+    ));
+  }
+
+  function syncLimitInput(){
+    var f = getActiveField();
+    var box = $("limitEdit");
+    if(f.editableLimit){
+      box.hidden = false;
+      $("limitInput").value = state.customLimit;
+    } else {
+      box.hidden = true;
+    }
+  }
+
+  function updateCounts(){
+    var f = getActiveField();
+    var st = fieldStats(f), lim = fieldLimit(f);
+    var ratio = lim ? st.utf16 / lim : 0;
+    var cls = stateFor(st.utf16, lim);
+
+    var u16 = $("countU16");
+    u16.textContent = fmt(st.utf16);
+    u16.className = "count-u16" + (cls === "ok" ? "" : " " + cls);
+    $("countLimit").textContent = "/ " + fmt(lim);
+
+    var stateEl = $("countState");
+    stateEl.className = "count-state " + cls;
+    if(cls === "over"){
+      stateEl.textContent = "한도 초과 −" + fmt(st.utf16 - lim) + "자";
+    } else if(cls === "warn"){
+      stateEl.textContent = "한도 임박 · 여유 " + fmt(Math.max(0, lim - st.utf16)) + "자";
+    } else {
+      stateEl.textContent = "여유 " + fmt(Math.max(0, lim - st.utf16)) + "자";
+    }
+
+    var bar = $("countBar");
+    bar.className = "count-bar" + (cls === "ok" ? "" : " " + cls);
+    $("countFill").style.width = clamp(ratio * 100, 0, 100) + "%";
+
+    $("statCp").textContent = fmt(st.cp);
+    $("statEmoji").textContent = fmt(st.emoji);
+    $("statLines").textContent = fmt(st.lines);
+    $("statNoSpace").textContent = fmt(st.noSpace);
+
+    // composite component mini counters
+    if(f.kind === "composite"){
+      for(var i = 0; i < f.components.length; i++){
+        var c = f.components[i];
+        var el = $("cc_" + c.id);
+        if(el){
+          var cs = stats(getComp(f.id, c.id));
+          el.textContent = fmt(cs.utf16) + " UTF-16";
+        }
+      }
+    }
+    updateFieldTabDots();
+    if(!$("limitEdit").hidden) $("limitInput").value = state.customLimit;
+  }
+
+  /* ══════════════════════════════════════════
+     PARSER — STATUS BOX / 💬 / {{img}} / 대사
+     ══════════════════════════════════════════ */
+  var STATUS_RE = /^(📅|📍|👔|👕|👗|⚡|🤍|💭|🔞|🔎)/;
+  var IMG_TOKEN_RE = /\{\{\s*img::([^}]*?)\s*\}\}/g;
+
+  function isStatusLine(t){ return STATUS_RE.test(t); }
+  function countQuotes(s){ return (s.match(/["“”「」]/g) || []).length; }
+
+  function parseBlocks(text){
+    var src = String(text || "").replace(/\r\n?/g, "\n");
+    var lines = src.split("\n");
+    var blocks = [];
+    var i = 0;
+
+    while(i < lines.length){
+      var raw = lines[i];
+      var t = raw.trim();
+      if(!t){ i++; continue; }
+
+      // {{img::ID}} standalone
+      if(/^\{\{\s*img::[^}]*\}\}$/.test(t)){
+        var m = t.match(/\{\{\s*img::([^}]*?)\s*\}\}/);
+        blocks.push({ type: "img", id: (m ? m[1] : "").trim() });
+        i++; continue;
+      }
+
+      // 💬 in-chat messenger
+      if(t.indexOf("💬") === 0){
+        var msg = { type: "msg", header: t.replace(/^💬\s*/, ""), lines: [] };
+        i++;
+        while(i < lines.length){
+          var l = lines[i].trim();
+          if(!l) break;
+          if(l.indexOf("👤") === 0){
+            var body = l.replace(/^👤\s*/, "");
+            var mm = body.match(/^([^:：]{1,24})[:：]\s*(.*)$/);
+            if(mm) msg.lines.push({ kind: "user", name: mm[1].trim(), text: mm[2].trim() });
+            else msg.lines.push({ kind: "user", name: "", text: body });
+            i++; continue;
+          }
+          if(l.indexOf("📎") === 0){
+            msg.lines.push({ kind: "note", text: l.replace(/^📎\s*/, "") });
+            i++; continue;
+          }
+          break;
+        }
+        blocks.push(msg); continue;
+      }
+
+      // status box (consecutive icon lines)
+      if(isStatusLine(t)){
+        var rows = [];
+        while(i < lines.length){
+          var sl = lines[i].trim();
+          if(!sl || !isStatusLine(sl)) break;
+          rows.push(sl); i++;
+        }
+        blocks.push({ type: "status", rows: rows });
+        continue;
+      }
+
+      // dialogue line (optionally preceded by a short parenthetical direction)
+      var lead = t.match(/^(\([^()]{1,70}\))\s*(["“「].*)$/);
+      if(lead){
+        blocks.push({ type: "narr", text: lead[1] });
+        blocks.push({ type: "bubble", text: lead[2] });
+        i++; continue;
+      }
+      if(/^["“「]/.test(t)){
+        var buf = t, j = i + 1;
+        while(countQuotes(buf) % 2 === 1 && j < lines.length && lines[j].trim()){
+          buf += " " + lines[j].trim(); j++;
+        }
+        blocks.push({ type: "bubble", text: buf });
+        i = j; continue;
+      }
+
+      // narration paragraph (with possible inline {{img::ID}})
+      var para = [];
+      while(i < lines.length){
+        var nl = lines[i].trim();
+        if(!nl) break;
+        if(isStatusLine(nl) || nl.indexOf("💬") === 0 || /^\{\{\s*img::[^}]*\}\}$/.test(nl)) break;
+        if(/^["“「]/.test(nl) || /^(\([^()]{1,70}\))\s*["“「]/.test(nl)) break;
+        para.push(nl); i++;
+      }
+      if(para.length){
+        var joined = para.join("\n");
+        // split out inline image tokens if any
+        if(/\{\{\s*img::/.test(joined)){
+          var parts = [], last = 0, mm2;
+          IMG_TOKEN_RE.lastIndex = 0;
+          while((mm2 = IMG_TOKEN_RE.exec(joined)) !== null){
+            var before = joined.slice(last, mm2.index).trim();
+            if(before) parts.push({ type: "narr", text: before });
+            parts.push({ type: "img", id: mm2[1].trim() });
+            last = mm2.index + mm2[0].length;
+          }
+          var rest = joined.slice(last).trim();
+          if(rest) parts.push({ type: "narr", text: rest });
+          for(var q = 0; q < parts.length; q++) blocks.push(parts[q]);
+        } else {
+          blocks.push({ type: "narr", text: joined });
+        }
+      }
+    }
+    return blocks;
+  }
+
+  /* ══════════════════════════════════════════
+     RENDER — PREVIEW
+     ══════════════════════════════════════════ */
+  function iconOf(cell){
+    var chars = Array.from(cell);
+    if(!chars.length) return { icon: "", text: "" };
+    if(chars.length > 1 && chars[1] === "\uFE0F") return { icon: chars[0] + chars[1], text: chars.slice(2).join("").trim() };
+    return { icon: chars[0], text: chars.slice(1).join("").trim() };
+  }
+
+  function renderStatus(rows){
+    var html = '<div class="msg-row bot"><div class="st-card">';
+    for(var r = 0; r < rows.length; r++){
+      var line = rows[r];
+      var isQuote = line.indexOf("💭") === 0;
+      var cells = isQuote ? [line] : line.split("|").map(function(x){ return x.trim(); }).filter(Boolean);
+      for(var c = 0; c < cells.length; c++){
+        var cell = cells[c];
+        var io = iconOf(cell);
+        var icon = io.icon, text = io.text;
+        if(isQuote || icon === "💭"){
+          html += '<div class="st-quote">' + esc(icon) + ' ' + rich(text) + '</div>';
+          continue;
+        }
+        if(icon === "🔞"){
+          html += '<div class="st-adult">' + esc(icon) + ' ' + rich(text) + '</div>';
+          continue;
+        }
+        if(icon === "👔" || icon === "👕" || icon === "👗"){
+          html += '<div class="st-outfit"><span class="st-outfit-ic">' + esc(icon) + '</span><span>' + rich(text) + '</span></div>';
+          continue;
+        }
+        if(/\d{1,3}\s*%/.test(text)){
+          var pm = text.match(/(\d{1,3})\s*%/);
+          var pct = clamp(parseInt(pm[1], 10), 0, 100);
+          var rest = text.replace(/\d{1,3}\s*%\s*/, "");
+          var note = "";
+          var dotIdx = rest.indexOf("·");
+          if(dotIdx >= 0){ note = rest.slice(dotIdx + 1).trim(); rest = rest.slice(0, dotIdx).trim(); }
+          var label = rest.replace(/[\s·]+$/, "").trim();
+          var mcls = pct >= 85 ? " danger" : (pct >= 50 ? " warn" : "");
+          html += '<div class="st-meter' + mcls + '">' +
+            '<div class="st-meter-top"><span>' + esc(icon) + ' ' + esc(label || "수치") + '</span><span class="st-meter-pct">' + pct + '%</span></div>' +
+            '<div class="st-meter-track"><i style="width:' + pct + '%"></i></div>' +
+            (note ? '<div class="st-meter-note">' + rich(note) + '</div>' : '') +
+            '</div>';
+          continue;
+        }
+        if(icon === "📅" || icon === "📍"){
+          html += '<div class="st-chip">' + esc(icon) + ' ' + rich(text) + '</div>';
+          continue;
+        }
+        html += '<div class="st-line">' + esc(icon) + ' ' + rich(text) + '</div>';
+      }
+    }
+    html += '</div></div>';
+    return html;
+  }
+
+  function renderMsg(b){
+    var header = b.header || "";
+    var isCall = /통화|call|전화/i.test(header);
+    var html = '<div class="msg-row bot"><div class="avatar" aria-hidden="true">💬</div><div class="inchat">';
+    html += '<div class="inchat-head">' + esc(isCall ? "☎" : "💬") + ' <span>' + rich(header) + '</span></div>';
+    if(!b.lines.length && isCall){
+      html += '<div class="inchat-call"><span>✆</span><span>통화 연결 중…</span></div>';
+    }
+    for(var i = 0; i < b.lines.length; i++){
+      var ln = b.lines[i];
+      if(ln.kind === "user"){
+        var initial = ln.name ? Array.from(ln.name)[0] : "?";
+        html += '<div class="inchat-line"><span class="inchat-av">' + esc(initial) + '</span><div>' +
+          (ln.name ? '<b>' + esc(ln.name) + '</b>' : '') + '<p>' + rich(ln.text) + '</p></div></div>';
+      } else {
+        html += '<div class="inchat-note">' + esc("📎") + ' ' + rich(ln.text) + '</div>';
+      }
+    }
+    html += '</div></div>';
+    return html;
+  }
+
+  function renderImg(id){
+    var code = "{{img::" + (id || "") + "}}";
+    return '<div class="img-slot">' +
+      '<div class="img-slot-art"><span class="img-slot-code">' + esc(code) + '</span></div>' +
+      '<div class="img-slot-cap"><span>상황별 이미지 슬롯</span><span>WHIF에서 실제 컷으로 렌더</span></div>' +
+      '</div>';
+  }
+
+  function renderPreview(){
+    var f = getActiveField();
+    var text = fieldPlainText(f);
+    var chat = $("phChat");
+    var prevScroll = chat.scrollTop;
+    var blocks = parseBlocks(text);
+    var name = state.charName || "한서율";
+    var initial = Array.from(name)[0] || "?";
+    var html = "";
+
+    if(!blocks.length){
+      html = '<div class="ph-empty"><div class="big">🖤</div>' +
+        '왼쪽에 챕터·도입부 텍스트를 붙여넣으면<br>여기에 모바일 채팅으로 렌더링됩니다.<br><br>' +
+        '<code>📅📍👔👗 ⚡🤍 💭 🔞</code> 상태창<br>' +
+        '<code>💬 [관리국 내부망 — 이름]</code> 인챗 메신저<br>' +
+        '<code>{{img::ID}}</code> · <code>"대사"</code> 말풍선</div>';
+    } else {
+      var prevType = "";
+      for(var i = 0; i < blocks.length; i++){
+        var b = blocks[i];
+        if(b.type === "status"){
+          html += renderStatus(b.rows);
+          prevType = "status";
+        } else if(b.type === "msg"){
+          html += renderMsg(b);
+          prevType = "msg";
+        } else if(b.type === "img"){
+          html += renderImg(b.id);
+          prevType = "img";
+        } else if(b.type === "bubble"){
+          var cont = prevType === "bubble";
+          html += '<div class="msg-row bot' + (cont ? " cont" : "") + '">' +
+            '<div class="avatar" aria-hidden="true">' + esc(initial) + '</div>' +
+            '<div class="bubble">' + rich(b.text) + '</div></div>';
+          prevType = "bubble";
+        } else if(b.type === "narr"){
+          html += '<div class="narr">' + rich(b.text) + '</div>';
+          prevType = "narr";
+        }
+      }
+    }
+    // user preview bubbles (typed in the phone input)
+    for(var u = 0; u < state.userBubbles.length; u++){
+      html += '<div class="msg-row user"><div class="bubble user">' + rich(state.userBubbles[u]) + '</div></div>';
+    }
+
+    chat.innerHTML = html;
+    chat.scrollTop = prevScroll; // preserve reading position on live edits
+
+    $("phName").textContent = name;
+    $("phAvatar").textContent = initial;
+  }
+
+  /* ══════════════════════════════════════════
+     INTERACTIONS
+     ══════════════════════════════════════════ */
+  function refresh(){
+    updateCounts();
+    scheduleSave();
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(renderPreview, 70);
+  }
+
+  function toast(msg, isErr){
+    var el = $("toast");
+    el.textContent = msg;
+    el.classList.toggle("err", !!isErr);
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ el.classList.remove("show"); }, 2400);
+  }
+
+  $("platformSwitch").addEventListener("click", function(e){
+    var btn = e.target.closest("button[data-platform]");
+    if(!btn) return;
+    var id = btn.getAttribute("data-platform");
+    if(!PLATFORMS[id] || id === state.platform) return;
+    state.platform = id;
+    state.userBubbles = [];
+    save();
+    renderPlatformSwitch();
+    renderFieldTabs();
+    renderComposer();
+    renderPreview();
+  });
+
+  $("fieldTabs").addEventListener("click", function(e){
+    var btn = e.target.closest(".field-tab");
+    if(!btn) return;
+    var id = btn.getAttribute("data-field");
+    if(id === getActiveFieldId()) return;
+    state.active[state.platform] = id;
+    state.userBubbles = [];
+    lastTextarea = null;
+    save();
+    renderFieldTabs();
+    renderComposer();
+    renderPreview();
+  });
+
+  $("limitInput").addEventListener("input", function(){
+    var v = parseInt($("limitInput").value, 10);
+    if(!isFinite(v) || v < 1) return;
+    state.customLimit = v;
+    scheduleSave();
+    updateCounts();
+  });
+
+  $("charName").addEventListener("input", function(){
+    var v = $("charName").value.slice(0, 16);
+    state.charName = v.trim() ? v : "한서율";
+    scheduleSave();
+    $("phName").textContent = state.charName;
+    $("phAvatar").textContent = Array.from(state.charName)[0] || "?";
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(renderPreview, 120);
+  });
+
+  function copyText(str){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(str).then(function(){ return true; }, function(){ return legacyCopy(str); });
+    }
+    return Promise.resolve(legacyCopy(str));
+  }
+  function legacyCopy(str){
+    try{
+      var ta = document.createElement("textarea");
+      ta.value = str;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    }catch(e){ return false; }
+  }
+
+  $("btnCopy").addEventListener("click", function(){
+    var f = getActiveField();
+    var clean = cleanFieldText(f);
+    if(!clean){ toast("복사할 텍스트가 없습니다", true); return; }
+    var st = stats(clean);
+    copyText(clean).then(function(ok){
+      if(ok) toast("깔끔 복사 완료 · " + fmt(st.utf16) + " UTF-16 · 제로폭 문자 제거·줄 정리");
+      else toast("클립보드 접근이 막혀 복사하지 못했습니다", true);
+    });
+  });
+
+  function download(filename, content, mime){
+    var blob = new Blob([content], { type: mime + ";charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 400);
+  }
+  function stamp(){
+    var d = new Date();
+    function p(n){ return (n < 10 ? "0" : "") + n; }
+    return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes());
+  }
+
+  $("btnMd").addEventListener("click", function(){
+    download("kimo-" + state.platform + "-" + stamp() + ".md", buildMd(), "text/markdown");
+    toast("Markdown(.md) 내보내기 완료");
+  });
+  $("btnJson").addEventListener("click", function(){
+    download("kimo-" + state.platform + "-" + stamp() + ".json", buildJson(), "application/json");
+    toast("JSON(.json) 내보내기 완료");
+  });
+
+  $("btnImport").addEventListener("click", function(){ $("fileImport").click(); });
+  $("fileImport").addEventListener("change", function(e){
+    var file = e.target.files && e.target.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try{
+        var data = JSON.parse(String(reader.result));
+        if(!data || data.app !== "KIMO Studio" || !Array.isArray(data.fields)) throw new Error("KIMO Studio JSON이 아닙니다");
+        var next = freshState();
+        var pid = data.platform && data.platform.id;
+        next.platform = PLATFORMS[pid] ? pid : "whif";
+        var p = PLATFORMS[next.platform];
+        data.fields.forEach(function(entry){
+          var f = null;
+          for(var i = 0; i < p.fields.length; i++) if(p.fields[i].id === entry.id) f = p.fields[i];
+          if(!f) return;
+          if(f.kind === "composite" && Array.isArray(entry.components)){
+            var obj = {};
+            f.components.forEach(function(c){
+              for(var k = 0; k < entry.components.length; k++){
+                if(entry.components[k].id === c.id && typeof entry.components[k].text === "string") obj[c.id] = entry.components[k].text;
+              }
+            });
+            next.texts[f.id] = obj;
+          } else if(typeof entry.text === "string"){
+            next.texts[f.id] = entry.text;
+          }
+        });
+        if(data.activeField) next.active[next.platform] = data.activeField;
+        if(typeof data.charName === "string" && data.charName.trim()) next.charName = data.charName;
+        next.userBubbles = [];
+        state = next;
+        save();
+        initUI();
+        toast("가져오기 완료 · " + p.name);
+      }catch(err){
+        toast("가져오기 실패: " + (err && err.message ? err.message : "형식 오류"), true);
+      }
+      e.target.value = "";
+    };
+    reader.readAsText(file, "utf-8");
+  });
+
+  $("btnSample").addEventListener("click", function(){
+    var f = getActiveField();
+    if(f.kind === "composite") return;
+    var current = getText(f.id);
+    var sample = (f.id === "whif_chapter" || f.id === "crack_intro") ? DEMO_CHAPTER : DEMO_STATUS;
+    if(current.trim() && current !== sample){
+      if(!window.confirm("현재 입력된 내용을 예시로 덮어쓸까요?")) return;
+    }
+    setText(f.id, sample);
+    state.userBubbles = [];
+    save();
+    renderComposer();
+    toast("예시 텍스트를 채웠습니다");
+  });
+
+  $("btnTemplate").addEventListener("click", function(){
+    var target = lastTextarea;
+    var f = getActiveField();
+    if(!target || !document.body.contains(target)){
+      if(f.kind === "composite"){
+        // prefer the "ex" (시스템창 예시) component if present
+        target = document.getElementById("ta_ex") || $("composer").querySelector("textarea");
+      } else {
+        target = $("composer").querySelector("textarea");
+      }
+    }
+    if(!target){ toast("템플릿을 넣을 입력칸이 없습니다", true); return; }
+    var insert = STATUS_TEMPLATE;
+    var start = typeof target.selectionStart === "number" ? target.selectionStart : target.value.length;
+    var end = typeof target.selectionEnd === "number" ? target.selectionEnd : start;
+    var before = target.value.slice(0, start);
+    var after = target.value.slice(end);
+    var prefix = before && !/\n\s*$/.test(before) ? "\n\n" : "";
+    var suffix = after && !/^\s*\n/.test(after) ? "\n" : "";
+    target.value = before + prefix + insert + (after ? "\n" + after : "");
+    var caret = (before + prefix + insert).length;
+    target.setSelectionRange(caret, caret);
+    target.dispatchEvent(new Event("input", { bubbles: true }));
+    target.focus();
+    toast("6줄 상태창 틀을 삽입했습니다");
+  });
+
+  $("btnClear").addEventListener("click", function(){
+    var f = getActiveField();
+    var has = fieldPlainText(f).trim() !== "";
+    if(!has){ toast("이미 비어 있습니다"); return; }
+    if(!window.confirm("현재 필드(" + f.label + ")의 내용을 모두 비울까요?")) return;
+    if(f.kind === "composite"){
+      var obj = {};
+      f.components.forEach(function(c){ obj[c.id] = ""; });
+      state.texts[f.id] = obj;
+    } else {
+      state.texts[f.id] = "";
+    }
+    state.userBubbles = [];
+    save();
+    renderComposer();
+    toast("비웠습니다");
+  });
+
+  $("phInputForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var input = $("phInput");
+    var v = input.value.trim();
+    if(!v) return;
+    state.userBubbles.push(v.slice(0, 200));
+    input.value = "";
+    save();
+    renderPreview();
+    var chat = $("phChat");
+    chat.scrollTop = chat.scrollHeight;
+  });
+
+  /* ══════════════════════════════════════════
+     INIT
+     ══════════════════════════════════════════ */
+  function initUI(){
+    $("charName").value = state.charName || "한서율";
+    renderPlatformSwitch();
+    renderFieldTabs();
+    renderComposer();
+    renderPreview();
+  }
+
+  initUI();
+
+  // test hooks (used by local verification script; harmless for users)
+  window.__KIMO__ = {
+    state: function(){ return state; },
+    platforms: PLATFORMS,
+    stats: stats,
+    parseBlocks: parseBlocks,
+    cleanText: cleanText,
+    buildMd: buildMd,
+    buildJson: buildJson,
+    getActiveField: getActiveField,
+    fieldPlainText: fieldPlainText,
+    renderPreview: renderPreview,
+    updateCounts: updateCounts
+  };
+})();
+</script>
+</body>
+</html>
