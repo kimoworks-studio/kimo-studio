@@ -11,7 +11,7 @@ GitHub Pages: `https://kimoworks-studio.github.io/kimo-studio/assets/nocturne/`
 | `nocturne-seongmin.jpg` | 1탭 스와이프 카드 — 곽성민 (정태주·곽성민 가이드 공용) | 1086×1448 JPEG (progressive, q84) | 201,771 B (197KB) |
 | `nocturne-seongmin-magazine.webp` | 곽성민 1탭 상단 움직이는 화보 포스터 (매거진 표지) | 720×720 애니메이션 WebP · 36프레임 × 100ms = 3.6초 무한 루프 | 2,035,470 B (2.04MB) |
 | `nocturne-seongmin-hero.jpg` | 곽성민 2탭 풀블리드 CG (복도 끝의 검은 코트) | 1086×1448 JPEG (progressive, q84) | 166,889 B (163KB) |
-| `nocturne-hawon-magazine.webp` | 유하원 1탭 상단 움직이는 화보 포스터 (`Nocturne VOL. 02 — THE HAWON ISSUE` 모션 배너, 로컬 합성 — AI 이미지 생성 아님) | 720×720 애니메이션 WebP · 36프레임 × 100ms = 3.6초 무한 루프 | 2,201,430 B (2.10MB) |
+| `nocturne-hawon-magazine.webp` | 유하원 1탭 상단 움직이는 화보 포스터 (`Nocturne — ACE OF SPADES` 매거진 표지 모션, 에메랄드/골드 — 로컬 합성, AI 이미지 생성 아님) | 800×800 애니메이션 WebP · 36프레임 × 100ms = 3.6초 무한 루프 | 3,734,964 B (3.73MB) |
 | `nocturne-hawon-hero.jpg` | 유하원 2탭 풀블리드 CG (B3 복도의 검은 코트) | 1086×1448 JPEG (progressive, q84) | 190,782 B (186KB) |
 
 ## 원본
@@ -22,7 +22,7 @@ GitHub Pages: `https://kimoworks-studio.github.io/kimo-studio/assets/nocturne/`
   — 720×720 · q84로 재인코딩(모션·프레임 수·3.6초 루프 유지).
 - 정태주: `whif-studio/teapot-only/nocturne-taeju/assets/06-taeju-rain-alley.jpg`
 - 유하원 카드: `whif-studio/teapot-only/nocturne-hawon/assets/06-hawon-spade-ace.jpg`
-- 유하원 매거진 모션 배너: `whif-studio/teapot-only/nocturne-hawon/assets/03-hawon-card-lips.jpg` → `assets/nocturne-hawon-magazine-motion.webp` (720×720, 2,201,430 B · 36프레임 × 100ms · loop 0) — `make_magazine_motion.py`로 로컬 합성(기존 스틸 + 타이포 + 모션만, 이미지 생성 0)
+- 유하원 매거진 표지 모션: `whif-studio/teapot-only/nocturne-hawon/assets/12-hawon-magazine-ace.jpg` → `assets/nocturne-hawon-magazine-motion.webp` (800×800, 3,734,964 B · 36프레임 × 100ms · loop 0, 얼굴 왜곡 0px · 등방 줌 1.000→1.005) — `make_magazine_motion.py`로 로컬 합성(표지 + 에메랄드/골드 빛·카드·칩 모션만, 이미지 생성 0). deploy `nocturne-hawon-magazine.webp`는 이 파일과 동일본.
 - 유하원 히어로: `whif-studio/teapot-only/nocturne-hawon/assets/04-hawon-b3-corridor.jpg` → `nocturne-hawon-hero.jpg`
 - 곽성민 카드: `whif-studio/teapot-only/nocturne-seongmin/assets/01-seongmin-closeup.jpg`
 - 곽성민 히어로: `whif-studio/teapot-only/nocturne-seongmin/assets/04-seongmin-corridor-coat.jpg`
